@@ -106,6 +106,8 @@ window.DNLOG_I18N = (function () {
     '状态': 'Status',
     '创建时间': 'Created',
     '到期时间': 'Expires',
+    '有效期': 'Validity',
+    '已过期': 'Expired',
     '每页条数': 'Logs per page',
     '上一页': 'Previous',
     '下一页': 'Next',
@@ -361,6 +363,7 @@ window.DNLOG_I18N = (function () {
 
   var PATTERNS = [
     [/^日志留存 (\d+) 天$/, 'Logs kept for $1 days'],
+    [/^(\d+)天$/, '$1 days'],
     [/^请求失败（HTTP (\d+)）。$/, 'Request failed (HTTP $1).'],
     [/^已选择 (\d+) 份日志$/, '$1 logs selected'],
     [/^将删除所选的 (\d+) 份日志，删除后无法恢复。$/, 'This deletes the $1 selected logs. It cannot be undone.'],

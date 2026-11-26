@@ -82,6 +82,28 @@
     return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
   }
 
+  // 表格名称按显示宽度截断：ASCII 算 1，汉字等宽字符算 2，最多 30（即 15 个汉字）。
+  function charUnits(ch) {
+    return ch.codePointAt(0) > 0xFF ? 2 : 1;
+  }
+
+  function truncateName(name) {
+    var chars = Array.from(name);
+    var units = 0;
+    var i = 0;
+    for (; i < chars.length; i++) {
+      units += charUnits(chars[i]);
+      if (units > 30) return chars.slice(0, i).join('') + '...';
+    }
+    return name;
+  }
+
+  function formatValidity(iso) {
+    var days = Math.ceil((new Date(iso).getTime() - Date.now()) / 86400000);
+    if (days < 0) return '已过期';
+    return days + '天';
+  }
+
   function storageLabel(name) {
     return name === 'local' ? '本地缓存' : name;
   }
@@ -299,10 +321,12 @@
           : h('span', { class: 'badge', text: '已完结' });
         var expires = log.pinned
           ? h('span', { class: 'badge badge-pinned', text: '永久保留' })
-          : log.status === 'live' ? '完结后计算' : log.expires_at ? formatTime(log.expires_at) : '不自动删除';
+          : log.status === 'live' ? '完结后计算' : log.expires_at ? formatValidity(log.expires_at) : '不自动删除';
         return h('tr', {},
           h('td', {}, box),
-          log.name ? h('td', { class: 'name', title: log.name, data: log.name }) : h('td', { class: 'name', text: '（未命名）' }),
+          log.name
+            ? h('td', { class: 'name', title: log.name, data: truncateName(log.name) })
+            : h('td', { class: 'name', text: '（未命名）' }),
           h('td', { class: 'mono', data: log.bot_id }),
           h('td', { class: 'mono', data: log.group_id }),
           h('td', { text: SOURCE_TEXT[log.source] || log.source }),
@@ -310,7 +334,7 @@
           h('td', { data: formatSize(log.size) }),
           h('td', {}, status),
           h('td', { data: formatTime(log.created_at) }),
-          h('td', {}, expires),
+          h('td', { title: log.expires_at && !log.pinned && log.status !== 'live' ? formatTime(log.expires_at) : undefined }, expires),
           h('td', { class: 'actions' },
             h('a', { class: 'btn-link', href: log.url, target: '_blank', rel: 'noopener noreferrer', text: '查看' }),
             h('button', { class: 'btn-link', type: 'button', text: '详情', onclick: function () { openDetail(log); } }),
@@ -326,7 +350,7 @@
         h('div', { class: 'table-wrap' }, h('table', {},
           h('thead', {}, h('tr', {},
             h('th', {}, all),
-            ['名称', '骰娘号', '群号', '来源', '格式', '大小', '状态', '创建时间', '到期时间', ''].map(function (text) { return h('th', { text: text }); }))),
+            ['名称', '骰娘号', '群号', '来源', '格式', '大小', '状态', '创建时间', '有效期', ''].map(function (text) { return h('th', { text: text }); }))),
           h('tbody', {}, rows))),
         h('div', { class: 'pager' },
           h('span', { text: '共 ' + data.total + ' 份，第 ' + data.page + ' / ' + pages + ' 页' }),
